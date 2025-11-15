@@ -46,9 +46,9 @@ export async function generateSquareSticker(
   ctx.fillStyle = "#333333";
   ctx.fillRect(0, 456, 500, 44); // Bottom bar
 
-  // Draw name text
+  // Draw name text (matching browser font stack)
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 28px Arial, sans-serif";
+  ctx.font = "bold 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   
@@ -78,9 +78,29 @@ export async function generateRectangleSticker(
   if (!ctx) throw new Error("Could not get canvas context");
 
   try {
-    // Draw header background
+    // Draw header background with cover fit (maintain aspect ratio)
     const headerImg = await loadImage(data.header);
-    ctx.drawImage(headerImg, 0, 0, 1000, 500);
+    
+    const canvasAspect = 1000 / 500;
+    const imageAspect = headerImg.width / headerImg.height;
+    
+    let drawWidth, drawHeight, offsetX, offsetY;
+    
+    if (imageAspect > canvasAspect) {
+      // Image is wider - fit to height
+      drawHeight = 500;
+      drawWidth = headerImg.width * (500 / headerImg.height);
+      offsetX = (1000 - drawWidth) / 2;
+      offsetY = 0;
+    } else {
+      // Image is taller - fit to width
+      drawWidth = 1000;
+      drawHeight = headerImg.height * (1000 / headerImg.width);
+      offsetX = 0;
+      offsetY = (500 - drawHeight) / 2;
+    }
+    
+    ctx.drawImage(headerImg, offsetX, offsetY, drawWidth, drawHeight);
   } catch (error) {
     console.error("Failed to load header:", error);
     // Draw gray background if image fails
@@ -96,7 +116,7 @@ export async function generateRectangleSticker(
     // Draw avatar (circular)
     const avatarImg = await loadImage(data.avatar);
     const avatarSize = 192;
-    const avatarX = 80;
+    const avatarX = 140; // Moved right from 80
     const avatarY = 250;
     
     // Create circular clip
@@ -127,9 +147,9 @@ export async function generateRectangleSticker(
     console.error("Failed to load avatar for rectangle:", error);
   }
 
-  // Draw display name
+  // Draw display name (matching browser font stack)
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 60px Arial, sans-serif";
+  ctx.font = "500 60px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   
@@ -139,14 +159,14 @@ export async function generateRectangleSticker(
     displayName = displayName.slice(0, -1);
   }
   
-  ctx.fillText(displayName, 300, 180);
+  ctx.fillText(displayName, 280, 160); // Moved up from 180
 
-  // Draw description
-  ctx.font = "24px Arial, sans-serif";
+  // Draw description (lighter weight, smaller size for 3 lines)
+  ctx.font = "300 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
   const description = data.description || "No description available";
-  const descLines = wrapText(ctx, description, maxWidth, 2);
+  const descLines = wrapText(ctx, description, maxWidth, 3);
   descLines.forEach((line, i) => {
-    ctx.fillText(line, 300, 270 + i * 32);
+    ctx.fillText(line, 280, 240 + i * 28); // Moved up from 270
   });
 
   // Draw QR code
@@ -154,9 +174,9 @@ export async function generateRectangleSticker(
     const qrImg = await loadImage(qrCodeDataUrl);
     // White background for QR
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(836, 170, 152, 152);
+    ctx.fillRect(826, 170, 152, 152);
     // Draw QR code
-    ctx.drawImage(qrImg, 840, 174, 144, 144);
+    ctx.drawImage(qrImg, 830, 174, 144, 144);
   } catch (error) {
     console.error("Failed to load QR code:", error);
   }

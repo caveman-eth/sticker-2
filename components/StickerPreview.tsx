@@ -129,10 +129,10 @@ export default function StickerPreview({ data, qrCodeDataUrl }: StickerPreviewPr
 
               {/* Text content - Much larger for 50mm print width */}
               <div className="flex-1 text-white">
-                <h2 className="text-5xl font-bold mb-4 leading-tight">
+                <h2 className="text-5xl font-medium mb-4 leading-tight">
                   {data.displayName || data.ensName}
                 </h2>
-                <p className="text-xl leading-relaxed line-clamp-3">
+                <p className="text-lg leading-relaxed line-clamp-3">
                   {data.description || "No description available"}
                 </p>
               </div>
