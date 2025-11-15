@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import html2canvas from "html2canvas";
+import { useRef, useState } from "react";
+import { generateSquareSticker, generateRectangleSticker } from "@/lib/canvas";
 import type { StickerData } from "@/types/ethfollow";
 
 interface StickerPreviewProps {
@@ -12,29 +12,41 @@ interface StickerPreviewProps {
 export default function StickerPreview({ data, qrCodeDataUrl }: StickerPreviewProps) {
   const squareRef = useRef<HTMLDivElement>(null);
   const rectangleRef = useRef<HTMLDivElement>(null);
+  const [generating, setGenerating] = useState(false);
 
-  const downloadSticker = async (
-    ref: React.RefObject<HTMLDivElement>,
-    filename: string
-  ) => {
-    if (!ref.current) return;
-
+  const downloadSquare = async () => {
+    if (!data) return;
+    
+    setGenerating(true);
     try {
-      const canvas = await html2canvas(ref.current, {
-        scale: 2, // Higher quality for printing
-        backgroundColor: "#ffffff",
-        logging: false,
-        useCORS: true, // Enable CORS for external images
-        allowTaint: true, // Allow cross-origin images
-      });
-
+      const dataUrl = await generateSquareSticker(data);
       const link = document.createElement("a");
-      link.download = filename;
-      link.href = canvas.toDataURL("image/png");
+      link.download = `${data.ensName}-square.png`;
+      link.href = dataUrl;
       link.click();
     } catch (error) {
-      console.error("Error generating sticker:", error);
-      alert("Failed to generate sticker image. Try again or check console for details.");
+      console.error("Error generating square sticker:", error);
+      alert(`Failed to generate sticker: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const downloadRectangle = async () => {
+    if (!data || !qrCodeDataUrl) return;
+    
+    setGenerating(true);
+    try {
+      const dataUrl = await generateRectangleSticker(data, qrCodeDataUrl);
+      const link = document.createElement("a");
+      link.download = `${data.ensName}-rectangle.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (error) {
+      console.error("Error generating rectangle sticker:", error);
+      alert(`Failed to generate sticker: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setGenerating(false);
     }
   };
 
@@ -53,10 +65,11 @@ export default function StickerPreview({ data, qrCodeDataUrl }: StickerPreviewPr
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold">Square Sticker (500x500px)</h3>
           <button
-            onClick={() => downloadSticker(squareRef, `${data.ensName}-square.png`)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+            onClick={downloadSquare}
+            disabled={generating}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Download Square
+            {generating ? "Generating..." : "Download Square"}
           </button>
         </div>
         <div className="border-2 border-gray-300 inline-block">
@@ -85,12 +98,11 @@ export default function StickerPreview({ data, qrCodeDataUrl }: StickerPreviewPr
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-semibold">Rectangular Sticker (1000x500px)</h3>
           <button
-            onClick={() =>
-              downloadSticker(rectangleRef, `${data.ensName}-rectangle.png`)
-            }
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+            onClick={downloadRectangle}
+            disabled={generating}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            Download Rectangle
+            {generating ? "Generating..." : "Download Rectangle"}
           </button>
         </div>
         <div className="border-2 border-gray-300 inline-block">
