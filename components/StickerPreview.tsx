@@ -127,7 +127,7 @@ export default function StickerPreview({ data, qrCodeDataUrl }: StickerPreviewPr
 
               {/* QR Code */}
               {qrCodeDataUrl && (
-                <div className="flex-shrink-0 bg-white p-2 rounded">
+                <div className="flex-shrink-0 bg-white p-1">
                   <img
                     src={qrCodeDataUrl}
                     alt="QR Code"
