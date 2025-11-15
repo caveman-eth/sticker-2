@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 
 export async function generateQRCode(ensName: string): Promise<string> {
-  const url = `efp.app/${ensName}`;
+  const url = `https://efp.app/${ensName}`;
   
   // Generate QR code with minimal error correction (L = Low ~7%)
   const qrCodeDataUrl = await QRCode.toDataURL(url, {
